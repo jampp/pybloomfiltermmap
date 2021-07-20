@@ -1,5 +1,7 @@
+from libc.stdint cimport uint32_t, uint64_t
+
 cdef extern from "mmapbitarray.h":
-     ctypedef unsigned long long BTYPE
+     ctypedef uint64_t BTYPE
 
      ctypedef struct MBArray:
          BTYPE bits
@@ -7,15 +9,13 @@ cdef extern from "mmapbitarray.h":
          char * filename
          int fd
 
-     MBArray * mbarray_ClearAll(MBArray * array)
+     int mbarray_ClearAll(MBArray * array)
      int mbarray_Sync(MBArray * array)
      MBArray * mbarray_And(MBArray * dest, MBArray * src)
      MBArray * mbarray_Or(MBArray * dest, MBArray * src)
 
 
 cdef extern from "bloomfilter.h":
-     ctypedef unsigned long uint32_t
-     ctypedef unsigned long long uint64_t
 
      cdef enum:
          BF_CURRENT_VERSION

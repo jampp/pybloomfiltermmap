@@ -44,7 +44,7 @@ MBArray * mbarray_Create_Malloc(BTYPE num_bits, const char * header, int32_t hea
     array->preamblebytes = MBAMAGICSIZE + sizeof(BTYPE) + sizeof(header_len) + header_len;
 
     /* This size is using 256-byte alignment so that we can use pretty much any base 2 data type */
-    array->preamblesize = ((int)ceil((double)array->preamblebytes / 256.0) * 256) / sizeof(DTYPE);
+    array->preamblesize = ((array->preamblebytes + 0xFFULL) & ~0xFFULL) / sizeof(DTYPE);
     array->preamblebytes = array->preamblesize * (sizeof(DTYPE));
 
     // This is how many DTYPEs there are, and how many bytes there
@@ -103,7 +103,7 @@ MBArray * mbarray_Create_Mmap(BTYPE num_bits, const char * file, const char * he
     array->preamblebytes = MBAMAGICSIZE + sizeof(BTYPE) + sizeof(header_len) + header_len;
 
     /* This size is using 256-byte alignment so that we can use pretty much any base 2 data type */
-    array->preamblesize = ((int)ceil((double)array->preamblebytes / 256.0) * 256) / sizeof(DTYPE);
+    array->preamblesize = ((array->preamblebytes + 0xFFULL) & ~0xFFULL) / sizeof(DTYPE);
     array->preamblebytes = array->preamblesize * (sizeof(DTYPE));
 
     if (errno) {
