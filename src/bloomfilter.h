@@ -58,34 +58,49 @@ static inline int bloomfilter_Add(BloomFilter * bf, Key * key)
     register BTYPE hash_res;
 
     if (bf->bf_version >= 2 && mod >= HASH64_THRESHOLD) {
-        BTYPE (*hashfunc)(uint32_t, Key *) = _hash_char32;
-
-        if (key->shash == NULL)
-            hashfunc = _hash_long32;
-
-        for (i = bf->num_hashes - 1; i >= 0; --i) {
-            hash_res = (*hashfunc)(bf->hash_seeds[i], key) % mod;
-            if (result && !mbarray_Test(bf->array, hash_res)) {
-                result = 0;
+        if (key->shash == NULL) {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                hash_res = _hash_long64(bf->hash_seeds[i], key) % mod;
+                if (result && !mbarray_Test(bf->array, hash_res)) {
+                    result = 0;
+                }
+                if (mbarray_Set(bf->array, hash_res)) {
+                    return 2;
+                }
             }
-            if (mbarray_Set(bf->array, hash_res)) {
-                return 2;
+        } else {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                hash_res = _hash_char64(bf->hash_seeds[i], key) % mod;
+                if (result && !mbarray_Test(bf->array, hash_res)) {
+                    result = 0;
+                }
+                if (mbarray_Set(bf->array, hash_res)) {
+                    return 2;
+                }
             }
         }
     } else {
-        BTYPE (*hashfunc)(uint32_t, Key *) = _hash_char64;
-
-        if (key->shash == NULL)
-            hashfunc = _hash_long64;
-
-        for (i = bf->num_hashes - 1; i >= 0; --i) {
-            hash_res = (*hashfunc)(bf->hash_seeds[i], key) % mod;
-            if (result && !mbarray_Test(bf->array, hash_res)) {
-                result = 0;
+        if (key->shash == NULL) {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                hash_res = _hash_long32(bf->hash_seeds[i], key) % mod;
+                if (result && !mbarray_Test(bf->array, hash_res)) {
+                    result = 0;
+                }
+                if (mbarray_Set(bf->array, hash_res)) {
+                    return 2;
+                }
             }
-            if (mbarray_Set(bf->array, hash_res)) {
-                return 2;
+        } else {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                hash_res = _hash_char32(bf->hash_seeds[i], key) % mod;
+                if (result && !mbarray_Test(bf->array, hash_res)) {
+                    result = 0;
+                }
+                if (mbarray_Set(bf->array, hash_res)) {
+                    return 2;
+                }
             }
+        }
     }
 
     if (!result && bf->count_correct) {
@@ -98,26 +113,39 @@ __attribute__((always_inline))
 
 static inline int bloomfilter_Test(BloomFilter * bf, Key * key)
 {
-    BTYPE (*_hash_char)(uint32_t, Key *) = _hash_char32;
-    BTYPE (*_hash_long)(uint32_t, Key *) = _hash_long32;
     register BTYPE mod = bf->array->bits;
     register int i;
 
     if (bf->bf_version >= 2 && mod >= HASH64_THRESHOLD) {
-        _hash_char = _hash_char64;
-        _hash_long = _hash_long64;
-    }
-
-    BTYPE (*hashfunc)(uint32_t, Key *) = _hash_char;
-
-    if (key->shash == NULL)
-        hashfunc = _hash_long;
-
-    for (i = bf->num_hashes - 1; i >= 0; --i) {
-        if (!mbarray_Test(bf->array, (*hashfunc)(bf->hash_seeds[i], key) % mod)) {
-            return 0;
+        if (key->shash == NULL) {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                if (!mbarray_Test(bf->array, _hash_long64(bf->hash_seeds[i], key) % mod)) {
+                    return 0;
+                }
+            }
+        } else {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                if (!mbarray_Test(bf->array, _hash_char64(bf->hash_seeds[i], key) % mod)) {
+                    return 0;
+                }
+            }
+        }
+    } else {
+        if (key->shash == NULL) {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                if (!mbarray_Test(bf->array, _hash_long32(bf->hash_seeds[i], key) % mod)) {
+                    return 0;
+                }
+            }
+        } else {
+            for (i = bf->num_hashes - 1; i >= 0; --i) {
+                if (!mbarray_Test(bf->array, _hash_char32(bf->hash_seeds[i], key) % mod)) {
+                    return 0;
+                }
+            }
         }
     }
+
     return 1;
 }
 __attribute__((always_inline))
