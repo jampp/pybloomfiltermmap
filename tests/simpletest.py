@@ -106,7 +106,7 @@ class SimpleTestCase(unittest.TestCase):
         self.assertRaises(ValueError, pybloomfilter.BloomFilter, 100, 0.05, hash_seeds=[1, 2, 3, 4])
 
     def test_invalid_hash_seeds_typecode(self):
-        self.assertRaises(ValueError, pybloomfilter.BloomFilter, 100, 0.05, hash_seeds=array.array("Q", [1, 2, 3, 4]))
+        self.assertRaises(ValueError, pybloomfilter.BloomFilter, 100, 0.05, hash_seeds=array.array("f", [1, 2, 3, 4]))
 
     def test_invalid_hash_seeds_len(self):
         self.assertRaises(ValueError, pybloomfilter.BloomFilter, 100, 0.05, hash_seeds=array.array("I", [1, 2, 3]))
