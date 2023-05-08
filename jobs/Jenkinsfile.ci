@@ -1,0 +1,34 @@
+@Library('jampp-shared-libraries@v2.14.0')
+
+def slackResponse = ''
+if (!params.SKIP_NOTIFY) {
+    slackResponse = slackSendNotification.notifyBuildStart()
+}
+
+pipeline {
+    agent { node { label 'on-demand-small' } }
+
+    environment {
+        PYTHON_IMAGE_VERSION = '2.7'
+    }
+
+    stages {
+        docker.image("python:${PYTHON_IMAGE_VERSION}").inside() {
+            sh """
+            test -f env/bin/activate || virtualenv env
+            . env/bin/activate
+
+            python setup.py test
+            """
+        }
+    }
+    post {
+        always {
+            script {
+                if (!params.SKIP_NOTIFY) {
+                    slackSendNotification.notifyResult(slackResponse)
+                }
+            }
+        }
+    }
+}
