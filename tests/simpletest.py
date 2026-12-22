@@ -160,7 +160,7 @@ class SimpleTestCase(unittest.TestCase):
 
     def assertBfPermissions(self, bf, perms):
         oct_mode = oct(os.stat(bf.name).st_mode)
-        self.assert_(oct_mode.endswith(perms),
+        self.assertTrue(oct_mode.endswith(perms),
                      'unexpected perms %s' % oct_mode)
 
     @with_test_file
@@ -193,30 +193,30 @@ class SimpleTestCase(unittest.TestCase):
         bf = pybloomfilter.BloomFilter(100, 0.01, filename)
         for elem in (1.2, long(2343), (1, 2), object(), u'\u2131\u3184'):
             bf.add(elem)
-            self.assertEquals(elem in bf, True)
+            self.assertEqual(elem in bf, True)
 
     def test_number_nofile(self):
         bf = pybloomfilter.BloomFilter(100, 0.01)
         bf.add(1234)
-        self.assertEquals(1234 in bf, True)
+        self.assertEqual(1234 in bf, True)
 
     def test_string_nofile(self):
         bf = pybloomfilter.BloomFilter(100, 0.01)
         bf.add("test")
-        self.assertEquals("test" in bf, True)
+        self.assertEqual("test" in bf, True)
 
     def test_others_nofile(self):
         bf = pybloomfilter.BloomFilter(100, 0.01)
         for elem in (1.2, long(2343), (1, 2), object(), u'\u2131\u3184'):
             bf.add(elem)
-            self.assertEquals(elem in bf, True)
+            self.assertEqual(elem in bf, True)
 
     #@unittest.skip("unfortunately large files cannot be tested on Travis")
     @with_test_file
     def _test_large_file(self, filename):
         bf = pybloomfilter.BloomFilter(400000000, 0.01, filename)
         bf.add(1234)
-        self.assertEquals(1234 in bf, True)
+        self.assertEqual(1234 in bf, True)
 
     @with_test_file
     def test_name_does_not_segfault(self, filename):
@@ -267,12 +267,12 @@ class SimpleTestCase(unittest.TestCase):
         self.assertRaises(NotImplementedError, bf.to_base64)
 
     def test_ReadFile_is_public(self):
-        self.assertEquals(
+        self.assertEqual(
             isinstance(pybloomfilter.BloomFilter.ReadFile, object), True)
         bf = pybloomfilter.BloomFilter(100, 0.01)
         bf2 = pybloomfilter.BloomFilter(100, 0.01)
-        self.assertEquals(bf.ReadFile, bf2.ReadFile)
-        self.assertEquals(pybloomfilter.BloomFilter.ReadFile,
+        self.assertEqual(bf.ReadFile, bf2.ReadFile)
+        self.assertEqual(pybloomfilter.BloomFilter.ReadFile,
                           bf.ReadFile)
 
     def test_copy_template(self):
@@ -384,5 +384,5 @@ class SimpleTestCase(unittest.TestCase):
 
 def suite():
     suite = unittest.TestSuite()
-    suite.addTest(unittest.makeSuite(SimpleTestCase))
+    suite.addTest(unittest.defaultTestLoader.loadTestsFromTestCase(SimpleTestCase))
     return suite
